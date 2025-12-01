@@ -1,5 +1,4 @@
 'use client';
-
 import { useState } from 'react';
 import ControlPanel from '../components/ControlPanel';
 import VideoPlayer from '../components/VideoPlayer';
@@ -24,7 +23,6 @@ export default function Home() {
   });
   
   const [status, setStatus] = useState<JobStatus>('idle');
-  const [jobId, setJobId] = useState<string | null>(null);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,48 +32,30 @@ export default function Home() {
       setError(null);
       setVideoUrl(null);
 
-      // TODO: Replace with actual API call
+      setStatus('rendering');
+
       const response = await fetch('/api/render', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params),
       });
 
-      if (!response.ok) throw new Error('Failed to start render');
-
       const data = await response.json();
-      setJobId(data.jobId);
-      setStatus('rendering');
 
-      // Poll for completion
-      pollStatus(data.jobId);
+      if (data.status === 'complete' && data.video_url) {
+        setVideoUrl(data.video_url);
+        setStatus('complete');
+      } else if (data.status === 'error') {
+        setError(data.error || 'Render failed');
+        setStatus('error');
+      } else {
+        setError('Unexpected response');
+        setStatus('error');
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unknown error');
       setStatus('error');
     }
-  };
-
-  const pollStatus = async (id: string) => {
-    const interval = setInterval(async () => {
-      try {
-        const response = await fetch(`/api/status/${id}`);
-        const data = await response.json();
-
-        if (data.status === 'complete') {
-          clearInterval(interval);
-          setVideoUrl(data.videoUrl);
-          setStatus('complete');
-        } else if (data.status === 'error') {
-          clearInterval(interval);
-          setError(data.message);
-          setStatus('error');
-        }
-      } catch (err) {
-        clearInterval(interval);
-        setError('Failed to check status');
-        setStatus('error');
-      }
-    }, 3000); // Poll every 3 seconds
   };
 
   return (
@@ -87,9 +67,7 @@ export default function Home() {
         <p className="text-gray-400 text-center mb-8">
           GPU-accelerated wind tunnel simulation
         </p>
-
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Left: Controls */}
           <div className="space-y-6">
             <ControlPanel
               params={params}
@@ -100,8 +78,6 @@ export default function Home() {
             <StatusDisplay status={status} error={error} />
             <AboutSection />
           </div>
-
-          {/* Right: Video */}
           <VideoPlayer videoUrl={videoUrl} status={status} />
         </div>
       </div>
