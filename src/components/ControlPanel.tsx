@@ -25,10 +25,36 @@ const collisionModes = [
   { value: 2, label: 'Per-Triangle', description: 'Accurate mesh collision' },
 ];
 
+const models = [
+  { value: 'car', label: 'Car Model', description: 'Generic car shape for visualization' },
+  { value: 'ahmed25', label: 'Ahmed Body 25°', description: 'CFD benchmark, low drag (Cd ≈ 0.299)' },
+  { value: 'ahmed35', label: 'Ahmed Body 35°', description: 'CFD benchmark, high drag (Cd ≈ 0.260)' },
+];
+
 export default function ControlPanel({ params, setParams, onRender, disabled }: ControlPanelProps) {
   return (
     <div className="bg-gray-800/80 rounded-lg p-6 shadow-lg border border-white/5 backdrop-blur">
       <h2 className="text-xl font-semibold mb-6">Simulation Parameters</h2>
+
+      {/* Model Selection */}
+      <div className="mb-6">
+        <label className="block text-sm font-medium mb-2">Model</label>
+        <select
+          value={params.model}
+          onChange={(e) => setParams({ ...params, model: e.target.value })}
+          className="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          disabled={disabled}
+        >
+          {models.map((m) => (
+            <option key={m.value} value={m.value}>
+              {m.label}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-gray-500 mt-1">
+          {models.find((m) => m.value === params.model)?.description}
+        </p>
+      </div>
 
       {/* Wind Speed */}
       <div className="mb-6">

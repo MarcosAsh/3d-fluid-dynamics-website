@@ -56,7 +56,7 @@ export default function VideoPlayer({ videoUrl, status }: VideoPlayerProps) {
             {status === 'idle' && (
               <>
                 <div className="text-6xl mb-4">🚗💨</div>
-                <p>Configure parameters and click "Start Render"</p>
+                <p>Configure parameters and click Start Render</p>
               </>
             )}
             {status === 'starting' && (

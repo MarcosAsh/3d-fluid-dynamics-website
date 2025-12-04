@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
+
 const RATE_LIMIT = new Map<string, number>();
+
 export async function POST(request: Request) {
   const ip = request.headers.get('x-forwarded-for') || 'unknown';
   const now = Date.now();
@@ -29,12 +31,13 @@ export async function POST(request: Request) {
         viz_mode: params.vizMode ?? 1,
         collision_mode: params.collisionMode ?? 1,
         duration: params.duration ?? 10,
+        model: params.model ?? 'car',
       }),
     });
 
     const result = await response.json();
     
-    // Modal returns {status, video_url} directly
+    // Modal returns {status, video_url, cd_value} directly
     return NextResponse.json(result);
   } catch (error) {
     console.error('Modal call failed:', error);
